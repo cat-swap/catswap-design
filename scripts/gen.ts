@@ -79,6 +79,12 @@ writeFileSync(join(OUT, "tokens.css"), css);
 writeFileSync(join(OUT, "tokens.kmp.json"), JSON.stringify(Object.fromEntries(Object.entries(cssVars).map(([k, v]) => [k.replace(/^--/, ""), v])), null, 2));
 
 const C = cssVars;
+// D0014: full Infima mapping — fonts (body/display/mono + fallbacks), radius (D0009 scale),
+// surfaces/text/borders from the single source; light default per D0006.
+const FONT_BASE = `${C["--typography-family-body"]}, ${C["--typography-family-fallback-latin"]}, ${C["--typography-family-fallback-cjk"]}`;
+const FONT_DISPLAY = `${C["--typography-family-display"]}, ${C["--typography-family-fallback-latin"]}, ${C["--typography-family-fallback-cjk"]}`;
+const FONT_MONO = `${C["--typography-family-mono"]}, ${C["--typography-family-fallback-latin"]}, ui-monospace, monospace`;
+const darkVal = (fam: string, k: string): string => (tok.color as any)._dark?.[fam]?.[k]?.value ?? (C as any)[`--${fam}-${k}`] ?? "";
 writeFileSync(join(OUT, "tokens.infima.css"), `/* GENERATED from tokens/tokens.json — DO NOT EDIT BY HAND (run scripts/sync.sh) */
 :root {
   --ifm-color-primary: ${C["--color-buy"]};
@@ -94,6 +100,17 @@ writeFileSync(join(OUT, "tokens.infima.css"), `/* GENERATED from tokens/tokens.j
   --ifm-color-danger: ${C["--color-sell"]};
   --ifm-color-warning: ${C["--color-warning"]};
   --ifm-color-info: ${C["--color-info"]};
+  --ifm-font-family-base: ${FONT_BASE};
+  --ifm-heading-font-family: ${FONT_DISPLAY};
+  --ifm-font-family-monospace: ${FONT_MONO};
+  --ifm-global-radius: ${C["--radius-md"]};
+  --ifm-background-color: ${C["--bg-primary"]};
+  --ifm-background-surface-color: ${C["--bg-secondary"]};
+  --ifm-background-alt: ${C["--bg-secondary"]};
+  --ifm-color-content: ${C["--text-primary"]};
+  --ifm-color-content-secondary: ${C["--text-secondary"]};
+  --ifm-color-emphasis-200: ${C["--border-primary"]};
+  --ifm-color-emphasis-300: ${C["--border-hover"]};
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(2, 201, 118, 0.10);
 }
@@ -107,6 +124,13 @@ writeFileSync(join(OUT, "tokens.infima.css"), `/* GENERATED from tokens/tokens.j
   --ifm-color-primary-lightest: #86ebc0;
   --ifm-color-success: ${C["--color-buy"]};
   --ifm-color-danger: ${C["--color-sell"]};
+  --ifm-background-color: ${darkVal("bg", "primary")};
+  --ifm-background-surface-color: ${darkVal("bg", "secondary")};
+  --ifm-background-alt: ${darkVal("bg", "tertiary")};
+  --ifm-color-content: ${darkVal("text", "primary")};
+  --ifm-color-content-secondary: ${darkVal("text", "secondary")};
+  --ifm-color-emphasis-200: ${darkVal("border", "primary")};
+  --ifm-color-emphasis-300: ${darkVal("border", "hover")};
 }
 `);
 console.log(`OK: dist/tokens.css (${Object.keys(cssVars).length} vars) + dist/tokens.kmp.json + dist/tokens.infima.css`);
